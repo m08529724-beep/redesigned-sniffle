@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إلى محمد ❤️</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body {
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      color: #fff; min-height: 100vh; overflow: hidden;
+      display: flex; justify-content: center; align-items: center;
+    }
+    canvas { position: fixed; inset: 0; z-index: 0; }
+    .card {
+      position: relative; z-index: 1; width: 92%; max-width: 420px;
+      padding: 24px; border-radius: 20px; text-align: center;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      backdrop-filter: blur(10px);
+    }
+    h1, h2 { color: #ffd700; margin-bottom: 10px; }
+    .pass {
+      width: 100%; padding: 12px; font-size: 1.5rem; text-align: center;
+      letter-spacing: 8px; border-radius: 12px; margin: 14px 0;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,215,0,0.4);
+      color: #ffd700;
+    }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .key {
+      padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.08); color: #fff; font-size: 1.2rem; cursor: pointer;
+    }
+    .key.gold { background: rgba(255,215,0,0.35); color: #fff; font-weight: 700; }
+    #main { display: none; }
+    .counter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
+    .unit { background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 10px 4px; }
+    .unit b { display: block; font-size: 1.2rem; color: #ffd700; }
+    .letter {
+      background: rgba(255,255,255,0.06); border-right: 3px solid #ffd700;
+      padding: 14px; border-radius: 12px; line-height: 1.8; margin-bottom: 16px; font-size: 0.95rem;
+    }
+    .actions { display: flex; flex-direction: column; gap: 10px; }
+    .btn {
+      display: block; text-decoration: none; padding: 11px 16px; border-radius: 999px;
+      font-weight: 700; border: none; cursor: pointer; font-size: 0.95rem;
+    }
+    .btn-gold { background: #ffd700; color: #090a0f; }
+    .btn-outline { background: transparent; color: #ffd700; border: 1px solid #ffd700; }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+
+  <div class="card" id="lock">
+    <h2>✨ أدخل كلمة السر ✨</h2>
+    <p style="color:#cbd5e1;font-size:0.9rem;">تلميح: 1704</p>
+    <input id="pin" class="pass" type="password" maxlength="4" readonly placeholder="••••" />
+    <div class="keypad">
+      <button class="key" onclick="tap('1')">1</button>
+      <button class="key" onclick="tap('2')">2</button>
+      <button class="key" onclick="tap('3')">3</button>
+      <button class="key" onclick="tap('4')">4</button>
+      <button class="key" onclick="tap('5')">5</button>
+      <button class="key" onclick="tap('6')">6</button>
+      <button class="key" onclick="tap('7')">7</button>
+      <button class="key" onclick="tap('8')">8</button>
+      <button class="key" onclick="tap('9')">9</button>
+      <button class="key" onclick="pin.value=''">مسح</button>
+      <button class="key" onclick="tap('0')">0</button>
+      <button class="key gold" onclick="unlock()">دخول</button>
+    </div>
+  </div>
+
+  <div class="card" id="main">
+    <div style="font-size:2.4rem;">❤️</div>
+    <h1>كل عام وأنت بخير يا محمد</h1>
+    <p style="color:#cbd5e1;font-size:0.85rem;">من 17 / 4 / 2026</p>
+    <div class="counter">
+      <div class="unit"><b id="d">0</b><small>يوم</small></div>
+      <div class="unit"><b id="h">0</b><small>ساعة</small></div>
+      <div class="unit"><b id="m">0</b><small>دقيقة</small></div>
+      <div class="unit"><b id="s">0</b><small>ثانية</small></div>
+    </div>
+    <div class="letter">
+      يا محمد، وجودك في حياتي أجمل حاجة حصلتلي. ربنا يخليك ليا دايماً.. معاك قلبي ✨💛
+    </div>
+    <div class="actions">
+      <button class="btn btn-gold" id="bgmBtn" onclick="toggleAmbient()">🎵 تشغيل لحن هادي مدمج</button>
+      <a class="btn btn-outline" target="_blank" rel="noopener"
+         href="https://www.youtube.com/results?search_query=%D9%85%D8%B9%D8%A7%D9%83+%D9%82%D9%84%D8%A8%D9%8A">
+        فتح «معاك قلبي»
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const pin = document.getElementById('pin');
+    function tap(n) { if (pin.value.length < 4) pin.value += n; }
+    function unlock() {
+      if (pin.value === '1704') {
+        lock.style.display = 'none';
+        main.style.display = 'block';
+        startCounter();
+      } else {
+        alert('كلمة السر 1704');
+        pin.value = '';
+      }
+    }
+
+    const start = new Date('2026-04-17T00:00:00').getTime();
+    function startCounter() {
+      const tick = () => {
+        const diff = Math.max(0, Date.now() - start);
+        d.textContent = Math.floor(diff / 86400000);
+        h.textContent = Math.floor((diff % 86400000) / 3600000);
+        m.textContent = Math.floor((diff % 3600000) / 60000);
+        s.textContent = Math.floor((diff % 60000) / 1000);
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    let ctxAudio, timer, playing = false;
+    const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
+    function toggleAmbient() {
+      const btn = document.getElementById('bgmBtn');
+      if (!playing) {
+        ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)();
+        let i = 0;
+        const playNote = () => {
+          const osc = ctxAudio.createOscillator();
+          const gain = ctxAudio.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = notes[i % notes.length];
+          gain.gain.setValueAtTime(0.001, ctxAudio.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.06, ctxAudio.currentTime + 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + 1.2);
+          osc.connect(gain).connect(ctxAudio.destination);
+          osc.start();
+          osc.stop(ctxAudio.currentTime + 1.25);
+          i++;
+        };
+        playNote();
+        timer = setInterval(playNote, 900);
+        playing = true;
+        btn.textContent = '⏸ إيقاف اللحن الهادئ';
+      } else {
+        clearInterval(timer);
+        playing = false;
+        btn.textContent = '🎵 تشغيل لحن هادي مدمج';
+      }
+    }
+
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+    resize(); addEventListener('resize', resize);
+    const stars = Array.from({ length: 100 }, () => ({
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+      r: Math.random() * 1.7 + 0.3, v: Math.random() * 0.4 + 0.15
+    }));
+    (function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffd700';
+      for (const st of stars) {
+        ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+        st.y -= st.v; if (st.y < 0) st.y = canvas.height;
+      }
+      requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+</html>
